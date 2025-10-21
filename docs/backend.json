@@ -1,0 +1,180 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the ClarityAI platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "googleId": {
+          "type": "string",
+          "description": "Google ID of the user, used for authentication."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the user.",
+          "format": "email"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name of the user."
+        },
+        "isGuest": {
+          "type": "boolean",
+          "description": "Indicates if the user is a guest user."
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "Doubt": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Doubt",
+      "type": "object",
+      "description": "Represents a doubt or question submitted by a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Doubt entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Doubt)"
+        },
+        "questionText": {
+          "type": "string",
+          "description": "The text of the doubt or question submitted by the user."
+        },
+        "submissionDate": {
+          "type": "string",
+          "description": "The date and time the doubt was submitted.",
+          "format": "date-time"
+        },
+        "isRelevant": {
+          "type": "boolean",
+          "description": "Indicates if the submitted question is relevant based on the Content Filtering. False if irrelevant, True if relevant."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "questionText",
+        "submissionDate"
+      ]
+    },
+    "AIResponse": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "AIResponse",
+      "type": "object",
+      "description": "Represents the AI's response to a user's doubt.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the AIResponse entity."
+        },
+        "doubtId": {
+          "type": "string",
+          "description": "Reference to Doubt. (Relationship: Doubt 1:N AIResponse)"
+        },
+        "responseText": {
+          "type": "string",
+          "description": "The AI's response text."
+        },
+        "responseDate": {
+          "type": "string",
+          "description": "The date and time the AI response was generated.",
+          "format": "date-time"
+        },
+        "sourceUrls": {
+          "type": "array",
+          "description": "References to sourceUrls (Relationship: AIResponse 1:N SourceUrl)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "doubtId",
+        "responseText",
+        "responseDate"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles. User documents are created upon authentication. ",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/doubts/{doubtId}",
+        "definition": {
+          "entityName": "Doubt",
+          "schema": {
+            "$ref": "#/backend/entities/Doubt"
+          },
+          "description": "Stores doubts submitted by a user. Each doubt is associated with a specific user via the userId in the path.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user who submitted the doubt."
+            },
+            {
+              "name": "doubtId",
+              "description": "The unique identifier for the doubt."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/doubts/{doubtId}/responses/{responseId}",
+        "definition": {
+          "entityName": "AIResponse",
+          "schema": {
+            "$ref": "#/backend/entities/AIResponse"
+          },
+          "description": "Stores AI responses to user's doubts.  Each response is associated with a specific doubt via the doubtId in the path.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user who submitted the doubt."
+            },
+            {
+              "name": "doubtId",
+              "description": "The unique identifier for the doubt."
+            },
+            {
+              "name": "responseId",
+              "description": "The unique identifier for the AI response."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to securely store user data, doubts, and AI responses for the ClarityAI platform. It prioritizes authorization independence through path-based ownership for user-specific data (doubts) and nested data (AI responses). This eliminates the need for `get()` calls in security rules, ensuring atomic operations and easier debugging. The use of hierarchical paths `/users/{userId}/doubts/{doubtId}/responses/{responseId}` facilitates simple, ownership-based security rules. Segregation is achieved by storing user-specific data under the `/users/{userId}` path, clearly separating different access requirements. This structure supports required QAPs (Queries According to Permissions) because the data is structured to easily retrieve a user's doubts and responses without complex filtering in rules."
+  }
+}
