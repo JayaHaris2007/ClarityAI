@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useTransition, useEffect, useActionState } from 'react';
-import { useAuth } from '@/hooks/use-auth';
+import { useUser } from '@/firebase';
 import { HistorySidebar } from '@/components/history-sidebar';
 import { askQuestionAction } from '@/app/actions';
 import { Button } from '@/components/ui/button';
@@ -10,7 +10,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Bot, User, Send, BookCheck, Loader2 } from 'lucide-react';
+import { Bot, User as UserIcon, Send, BookCheck, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 type Message = {
@@ -20,7 +20,7 @@ type Message = {
 };
 
 export default function Home() {
-  const { user, loading: authLoading } = useAuth();
+  const { user, isUserLoading: authLoading } = useUser();
   const [messages, setMessages] = useState<Message[]>([]);
   const [chatCount, setChatCount] = useState(0); // To trigger history refresh
   const [isPending, startTransition] = useTransition();
@@ -152,7 +152,7 @@ export default function Home() {
                     <Avatar>
                       <AvatarImage src={user?.photoURL ?? undefined} />
                       <AvatarFallback>
-                        {user?.displayName?.charAt(0) ?? 'G'}
+                        {user ? user.displayName?.charAt(0) : <UserIcon />}
                       </AvatarFallback>
                     </Avatar>
                   )}

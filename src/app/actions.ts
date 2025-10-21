@@ -12,7 +12,7 @@ import {
   orderBy,
   limit,
 } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+import { initializeFirebase } from '@/firebase';
 import { filterIrrelevantContent } from '@/ai/flows/filter-irrelevant-prompts';
 import { resolveUserDoubts } from '@/ai/flows/resolve-user-doubts';
 
@@ -55,6 +55,7 @@ export async function askQuestionAction(
   }
 
   const { question, userId } = validatedFields.data;
+  const { firestore } = initializeFirebase();
 
   try {
     const filterResult = await filterIrrelevantContent({ prompt: question });
@@ -71,7 +72,7 @@ export async function askQuestionAction(
     });
 
     if (userId !== 'guest') {
-      await addDoc(collection(db, 'chats'), {
+      await addDoc(collection(firestore, 'chats'), {
         userId,
         question: filterResult.filteredPrompt,
         explanation: aiResponse.explanation,
@@ -102,9 +103,11 @@ export async function getHistoryAction(userId: string): Promise<Chat[]> {
     return [];
   }
 
+  const { firestore } = initializeFirebase();
+
   try {
     const q = query(
-      collection(db, 'chats'),
+      collection(firestore, 'chats'),
       where('userId', '==', userId),
       orderBy('createdAt', 'desc'),
       limit(50)

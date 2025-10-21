@@ -1,7 +1,7 @@
 'use client';
 
-import { LogIn, LogOut } from 'lucide-react';
-import { useAuth } from '@/hooks/use-auth';
+import { LogIn, LogOut, User as UserIcon } from 'lucide-react';
+import { useUser, useAuth } from '@/firebase';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
@@ -13,11 +13,34 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Skeleton } from './ui/skeleton';
+import {
+  GoogleAuthProvider,
+  signInWithPopup,
+  signOut as firebaseSignOut,
+} from 'firebase/auth';
 
 export function AuthButton() {
-  const { user, signInWithGoogle, signOut, loading } = useAuth();
+  const { user, isUserLoading } = useUser();
+  const auth = useAuth();
+  const googleProvider = new GoogleAuthProvider();
 
-  if (loading) {
+  const signInWithGoogle = async () => {
+    try {
+      await signInWithPopup(auth, googleProvider);
+    } catch (error) {
+      console.error('Error signing in with Google: ', error);
+    }
+  };
+
+  const signOut = async () => {
+    try {
+      await firebaseSignOut(auth);
+    } catch (error) {
+      console.error('Error signing out: ', error);
+    }
+  };
+
+  if (isUserLoading) {
     return <Skeleton className="h-10 w-24" />;
   }
 
@@ -35,8 +58,13 @@ export function AuthButton() {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-9 w-9 rounded-full">
           <Avatar className="h-9 w-9">
-            <AvatarImage src={user.photoURL ?? ''} alt={user.displayName ?? ''} />
-            <AvatarFallback>{user.displayName?.charAt(0)}</AvatarFallback>
+            <AvatarImage
+              src={user.photoURL ?? ''}
+              alt={user.displayName ?? ''}
+            />
+            <AvatarFallback>
+              {user.displayName ? user.displayName.charAt(0) : <UserIcon />}
+            </AvatarFallback>
           </Avatar>
         </Button>
       </DropdownMenuTrigger>
