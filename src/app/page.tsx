@@ -1,7 +1,6 @@
 "use client";
 
-import { useState, useRef, useTransition, useEffect } from 'react';
-import { useFormState } from 'react-dom';
+import { useState, useRef, useTransition, useEffect, useActionState } from 'react';
 import { useAuth } from '@/hooks/use-auth';
 import { HistorySidebar } from '@/components/history-sidebar';
 import { askQuestionAction } from '@/app/actions';
@@ -25,7 +24,7 @@ export default function Home() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [chatCount, setChatCount] = useState(0); // To trigger history refresh
   const [isPending, startTransition] = useTransition();
-  const [formState, formAction] = useFormState(askQuestionAction, null);
+  const [formState, formAction] = useActionState(askQuestionAction, null);
   const formRef = useRef<HTMLFormElement>(null);
   const { toast } = useToast();
   const scrollAreaRef = useRef<HTMLDivElement>(null);
